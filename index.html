@@ -1,0 +1,2246 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Party! — Командная игра (2 класс)</title>
+  <style>
+    :root {
+      --bg-a: #ffe4f1;
+      --bg-b: #fef9c3;
+      --bg-c: #e0f2fe;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --pink: #ec4899;
+      --pink-dark: #be185d;
+      --sky: #0ea5e9;
+      --sky-dark: #0369a1;
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --mint: #10b981;
+      --mint-dark: #047857;
+      --violet: #8b5cf6;
+      --violet-dark: #6d28d9;
+      --rose: #f43f5e;
+      --rose-dark: #be123c;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12px 12px, rgba(236, 72, 153, 0.14) 2px, transparent 2px) 0 0 / 28px 28px,
+        linear-gradient(135deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100vh;
+    }
+
+    /* Header & Scoreboard */
+    .topbar {
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid #f9a8d4;
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .brand-emoji {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #db2777;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0284c7;
+    }
+
+    .teams-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .team-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 18px;
+      border: 3px solid #e2e8f0;
+      background: #f8fafc;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .team-pill.team-0 {
+      background: #fdf2f8;
+      border-color: #f9a8d4;
+    }
+
+    .team-pill.team-1 {
+      background: #f0f9ff;
+      border-color: #7dd3fc;
+    }
+
+    .team-pill.active {
+      transform: scale(1.04);
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.2);
+      border-color: #db2777;
+    }
+
+    .team-pill.team-1.active {
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.24);
+      border-color: #0284c7;
+    }
+
+    .team-name-input {
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-bottom: 2px dashed rgba(100, 116, 139, 0.4);
+      width: 88px;
+      padding: 1px 2px;
+      outline: none;
+    }
+
+    .team-name-input:focus {
+      border-bottom-color: var(--pink);
+    }
+
+    .team-score {
+      font-size: 18px;
+      font-weight: 900;
+      color: #b45309;
+      white-space: nowrap;
+    }
+
+    .vs-badge {
+      font-size: 12px;
+      font-weight: 900;
+      color: #94a3b8;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .turn-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .turn-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .turn-dot.t0 { background: var(--pink); }
+    .turn-dot.t1 { background: var(--sky); }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 13px; }
+    .btn-lg { padding: 14px 26px; font-size: 17px; border-radius: 18px; }
+    .btn-pink { background: var(--pink); color: #fff; border-bottom: 4px solid var(--pink-dark); }
+    .btn-sky { background: var(--sky); color: #fff; border-bottom: 4px solid var(--sky-dark); }
+    .btn-amber { background: var(--amber); color: #fff; border-bottom: 4px solid var(--amber-dark); }
+    .btn-mint { background: var(--mint); color: #fff; border-bottom: 4px solid var(--mint-dark); }
+    .btn-violet { background: var(--violet); color: #fff; border-bottom: 4px solid var(--violet-dark); }
+    .btn-rose { background: var(--rose); color: #fff; border-bottom: 4px solid var(--rose-dark); }
+    .btn-ghost { background: #f1f5f9; color: #334155; border: 2px solid #cbd5e1; }
+
+    /* Main Menu Screen */
+    .menu-hero {
+      background: linear-gradient(135deg, #ec4899 0%, #f59e0b 52%, #0ea5e9 100%);
+      color: #ffffff;
+      border: 4px solid #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .menu-hero h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 900;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    .menu-hero p {
+      margin: 6px 0 0;
+      font-size: 16px;
+      font-weight: 800;
+      opacity: 0.96;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-card {
+      font-family: inherit;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.96);
+      border: 4px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 18px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .menu-card.done {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .menu-card-icon {
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    .menu-card-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .menu-card-sub {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .menu-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Task Stage Container */
+    .stage-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 4px solid #f9a8d4;
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 22px;
+      box-shadow: var(--shadow);
+      animation: popIn 0.25s ease;
+    }
+
+    .top-task-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .stage-sub {
+      margin: 4px 0 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pill-counter {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      color: #334155;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .panel {
+      border: 3px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+
+    .complete-panel {
+      background: linear-gradient(135deg, #ecfdf5 0%, #fef9c3 100%);
+      border: 4px solid #10b981;
+      border-radius: 22px;
+      padding: 28px 18px;
+      text-align: center;
+      animation: popIn 0.25s ease;
+    }
+
+    .complete-panel h3 {
+      margin: 8px 0 6px;
+      font-size: 26px;
+      font-weight: 900;
+      color: #065f46;
+    }
+
+    .complete-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .feedback-box {
+      border-radius: 20px;
+      padding: 14px 16px;
+      text-align: center;
+      font-weight: 800;
+      margin-top: 14px;
+      border: 3px solid transparent;
+      animation: popIn 0.2s ease;
+    }
+
+    .feedback-ok {
+      background: #ecfdf5;
+      border-color: #34d399;
+      color: #065f46;
+    }
+
+    .feedback-err {
+      background: #fff1f2;
+      border-color: #fb7185;
+      color: #9f1239;
+    }
+
+    /* SVG Cake & Candle Flame Fix */
+    .cake-wrap {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .cake-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .candle-hit {
+      cursor: pointer;
+    }
+
+    .flame-group {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: flicker 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1, 1) rotate(-3deg); }
+      100% { transform: scale(1.08, 1.14) rotate(3deg); }
+    }
+
+    /* Balloons Matching (Task 1B) */
+    .submode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .balloon-btn {
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      padding: 12px;
+      border-radius: 18px;
+      border: 3px solid #7dd3fc;
+      background: #f0f9ff;
+      color: #0369a1;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .balloon-btn.word-btn {
+      border-color: #f9a8d4;
+      background: #fdf2f8;
+      color: #be185d;
+    }
+
+    .balloon-btn.selected {
+      transform: scale(1.03);
+      background: #f59e0b;
+      border-color: #b45309;
+      color: #fff;
+    }
+
+    .balloon-btn.matched {
+      opacity: 0.45;
+      background: #d1fae5;
+      border-color: #34d399;
+      color: #065f46;
+      cursor: default;
+    }
+
+    /* Letter Tiles (Task 2) */
+    .word-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .letter-slot {
+      width: 40px;
+      height: 46px;
+      border-radius: 12px;
+      border: 3px dashed #f59e0b;
+      background: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      color: #b45309;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .letter-slot.filled {
+      border-style: solid;
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .letter-slot.space-slot {
+      width: 18px;
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .tile-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .letter-tile {
+      font-family: inherit;
+      width: 44px;
+      height: 48px;
+      border-radius: 14px;
+      border: 3px solid #cbd5e1;
+      border-bottom-width: 5px;
+      background: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      color: #1e293b;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: transform 0.1s ease;
+    }
+
+    .letter-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #fef9c3;
+      border-color: #f59e0b;
+    }
+
+    .letter-tile:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    /* Choice Grids (Tasks 3 & 5) */
+    .choice-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .choice-big {
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 18px 14px;
+      border-radius: 20px;
+      border: 4px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .choice-big:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #f0f9ff;
+      border-color: #38bdf8;
+    }
+
+    .choice-big.ok { background: #10b981; border-color: #047857; color: #fff; }
+    .choice-big.err { background: #f43f5e; border-color: #be123c; color: #fff; }
+
+    /* Compound Words & Sentence Builder (Tasks 4 & 6) */
+    .sentence-zone {
+      min-height: 64px;
+      border: 3px dashed #a78bfa;
+      border-radius: 18px;
+      background: #f5f3ff;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .word-chip {
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 9px 15px;
+      border-radius: 14px;
+      border: 3px solid #cbd5e1;
+      border-bottom-width: 5px;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .word-chip.placed {
+      background: #8b5cf6;
+      border-color: #6d28d9;
+      color: #ffffff;
+    }
+
+    .word-chip.compound-placed {
+      background: #0ea5e9;
+      border-color: #0369a1;
+      color: #ffffff;
+    }
+
+    .word-chip:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    /* Detective Card (Task 5) */
+    .detective-lists {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .detective-item {
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 16px;
+      border: 2px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detective-item.has {
+      background: #ecfdf5;
+      border-color: #34d399;
+      color: #065f46;
+    }
+
+    .detective-item.no {
+      background: #fff1f2;
+      border-color: #fb7185;
+      color: #9f1239;
+      text-decoration: line-through;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 10px 18px;
+      border-radius: 16px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+      animation: popIn 0.2s ease;
+      text-align: center;
+    }
+
+    .toast.ok { background: #10b981; }
+    .toast.err { background: #f43f5e; }
+    .toast.info { background: #0ea5e9; }
+
+    .footer {
+      margin-top: auto;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #64748b;
+      padding-top: 8px;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 560px) {
+      .brand-title { font-size: 17px; }
+      .menu-hero h1 { font-size: 25px; }
+      .choice-grid-2 { grid-template-columns: 1fr; }
+      .letter-slot { width: 32px; height: 38px; font-size: 18px; }
+      .letter-tile { width: 38px; height: 42px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Persistent Topbar with Team Scoreboard -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <button class="brand" onclick="appGoView('menu')" aria-label="В главное меню">
+          <span class="brand-emoji">🎂</span>
+          <div>
+            <div class="brand-title">Happy Birthday!</div>
+            <div class="brand-sub">2 класс • Командная игра</div>
+          </div>
+        </button>
+
+        <div class="teams-bar">
+          <div id="pill-team-0" class="team-pill team-0 active">
+            <span style="font-size:20px;">🎂</span>
+            <input id="name-team-0" class="team-name-input" type="text" value="Тортики" onchange="updateTeamName(0, this.value)" aria-label="Имя команды 1" />
+            <span id="score-team-0" class="team-score">0 ⭐</span>
+          </div>
+          <span class="vs-badge">VS</span>
+          <div id="pill-team-1" class="team-pill team-1">
+            <span style="font-size:20px;">🎈</span>
+            <input id="name-team-1" class="team-name-input" type="text" value="Шарики" onchange="updateTeamName(1, this.value)" aria-label="Имя команды 2" />
+            <span id="score-team-1" class="team-score">0 ⭐</span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <button class="btn btn-amber btn-sm" onclick="switchTurn(true)" title="Сменить ход вручную">🔄 Ход</button>
+          <button id="sound-btn" class="btn btn-ghost btn-sm" onclick="toggleSound()" title="Звук">🔊</button>
+        </div>
+      </div>
+
+      <div class="turn-banner">
+        <span>Сейчас ходит:</span>
+        <span id="turn-indicator" class="turn-dot t0">🎂 Тортики</span>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View (Menu or Active Task) -->
+    <main id="stage-root"></main>
+
+    <footer class="footer">
+      Весёлая вечеринка ко Дню Рождения для 2 класса 🎉 Учим английский играя!
+    </footer>
+  </div>
+
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * DATA
+       * ===================================================================== */
+      var NUMBERS_ALL = [
+        { n: 1, word: 'ONE' },
+        { n: 2, word: 'TWO' },
+        { n: 3, word: 'THREE' },
+        { n: 4, word: 'FOUR' },
+        { n: 5, word: 'FIVE' },
+        { n: 6, word: 'SIX' },
+        { n: 7, word: 'SEVEN' },
+        { n: 8, word: 'EIGHT' },
+        { n: 9, word: 'NINE' },
+        { n: 10, word: 'TEN' },
+        { n: 11, word: 'ELEVEN' },
+        { n: 12, word: 'TWELVE' }
+      ];
+
+      var SPELL_WORDS = [
+        { en: 'banana', ru: 'банан', emoji: '🍌' },
+        { en: 'apple', ru: 'яблоко', emoji: '🍎' },
+        { en: 'orange', ru: 'апельсин', emoji: '🍊' },
+        { en: 'chips', ru: 'чипсы / фри', emoji: '🍟' },
+        { en: 'burger', ru: 'бургер', emoji: '🍔' },
+        { en: 'sandwich', ru: 'сэндвич', emoji: '🥪' },
+        { en: 'egg', ru: 'яйцо', emoji: '🥚' },
+        { en: 'chocolate', ru: 'шоколад', emoji: '🍫' },
+        { en: 'porridge', ru: 'каша', emoji: '🥣' },
+        { en: 'cake', ru: 'торт', emoji: '🎂' },
+        { en: 'milk', ru: 'молоко', emoji: '🥛' },
+        { en: 'juice', ru: 'сок', emoji: '🧃' },
+        { en: 'pizza', ru: 'пицца', emoji: '🍕' },
+        { en: 'ice cream', ru: 'мороженое', emoji: '🍦' },
+        { en: 'candles', ru: 'свечки', emoji: '🕯️' },
+        { en: 'party', ru: 'вечеринка', emoji: '🎉' },
+        { en: 'happy', ru: 'весёлый', emoji: '😄' },
+        { en: 'sad', ru: 'грустный', emoji: '😢' }
+      ];
+
+      // Simple +s plurals without exceptions
+      var PLURAL_ITEMS = [
+        { count: 2, emoji: '🍎', ru: '2 яблока', singular: 'apple', plural: 'apples' },
+        { count: 3, emoji: '🍌', ru: '3 банана', singular: 'banana', plural: 'bananas' },
+        { count: 4, emoji: '🥚', ru: '4 яйца', singular: 'egg', plural: 'eggs' },
+        { count: 5, emoji: '🎂', ru: '5 тортов', singular: 'cake', plural: 'cakes' },
+        { count: 3, emoji: '🍔', ru: '3 бургера', singular: 'burger', plural: 'burgers' },
+        { count: 4, emoji: '🍊', ru: '4 апельсина', singular: 'orange', plural: 'oranges' },
+        { count: 6, emoji: '🕯️', ru: '6 свечек', singular: 'candle', plural: 'candles' }
+      ];
+
+      var COMPOUND_ITEMS = [
+        { w1: 'apple', w2: 'juice', ru: 'яблочный сок', e1: '🍎', e2: '🧃', pool: ['apple', 'juice', 'milk', 'cake'] },
+        { w1: 'chocolate', w2: 'milk', ru: 'шоколадное молоко', e1: '🍫', e2: '🥛', pool: ['chocolate', 'milk', 'orange', 'egg'] },
+        { w1: 'banana', w2: 'cake', ru: 'банановый торт', e1: '🍌', e2: '🎂', pool: ['banana', 'cake', 'chips', 'juice'] },
+        { w1: 'orange', w2: 'juice', ru: 'апельсиновый сок', e1: '🍊', e2: '🧃', pool: ['orange', 'juice', 'burger', 'pizza'] },
+        { w1: 'chocolate', w2: 'cake', ru: 'шоколадный торт', e1: '🍫', e2: '🎂', pool: ['chocolate', 'cake', 'apple', 'porridge'] },
+        { w1: 'egg', w2: 'sandwich', ru: 'сэндвич с яйцом', e1: '🥚', e2: '🥪', pool: ['egg', 'sandwich', 'milk', 'banana'] },
+        { w1: 'banana', w2: 'ice cream', ru: 'банановое мороженое', e1: '🍌', e2: '🍦', pool: ['banana', 'ice cream', 'burger', 'juice'] }
+      ];
+
+      var DETECTIVE_ITEMS = [
+        {
+          hero: '👦 Tom',
+          has: [{ e: '🍕', t: 'pizza' }, { e: '🧃', t: 'juice' }],
+          no: [{ e: '🍎', t: 'apple' }],
+          sentence: 'He has got pizza.',
+          isTrue: true,
+          explain: 'Правда! У Тома есть пицца (✅ pizza).'
+        },
+        {
+          hero: '👧 Anna',
+          has: [{ e: '🎂', t: 'cake' }, { e: '🥛', t: 'milk' }],
+          no: [{ e: '🍔', t: 'burger' }],
+          sentence: 'She has got a burger.',
+          isTrue: false,
+          explain: 'Ложь! Бургер перечёркнут — правильнее: She hasn’t got a burger.'
+        },
+        {
+          hero: '👧 Kate',
+          has: [{ e: '🍌', t: 'banana' }],
+          no: [{ e: '🍫', t: 'chocolate' }, { e: '🥚', t: 'egg' }],
+          sentence: 'She hasn’t got chocolate.',
+          isTrue: true,
+          explain: 'Правда! У Кейт нет шоколада (❌ chocolate).'
+        },
+        {
+          hero: '🧑 Max (I)',
+          has: [{ e: '🍦', t: 'ice cream' }, { e: '🍟', t: 'chips' }],
+          no: [{ e: '🥣', t: 'porridge' }],
+          sentence: 'I have got porridge.',
+          isTrue: false,
+          explain: 'Ложь! Каша перечёркнута — правильнее: I haven’t got porridge.'
+        },
+        {
+          hero: '👦 Ben (I)',
+          has: [{ e: '🥪', t: 'sandwich' }],
+          no: [{ e: '🍊', t: 'orange' }],
+          sentence: 'I haven’t got an orange.',
+          isTrue: true,
+          explain: 'Правда! Апельсина у Бена нет (❌ orange).'
+        },
+        {
+          hero: '👦 Sam',
+          has: [{ e: '🕯️', t: 'candles' }, { e: '🎂', t: 'cake' }],
+          no: [{ e: '😢', t: 'sad' }],
+          sentence: 'He hasn’t got a cake.',
+          isTrue: false,
+          explain: 'Ложь! Торт есть — правильнее: He has got a cake.'
+        }
+      ];
+
+      var SENTENCE_ITEMS = [
+        {
+          ru: 'Я люблю пиццу.',
+          answer: ['I', 'like', 'pizza'],
+          extras: ['don’t', 'cake'],
+          punct: '.'
+        },
+        {
+          ru: 'Я не люблю кашу.',
+          answer: ['I', 'don’t', 'like', 'porridge'],
+          extras: ['favourite', 'milk'],
+          punct: '.'
+        },
+        {
+          ru: 'Ты любишь мороженое?',
+          answer: ['Do', 'you', 'like', 'ice cream'],
+          extras: ['I', 'is'],
+          punct: '?'
+        },
+        {
+          ru: 'Моя любимая еда — шоколад.',
+          answer: ['My', 'favourite', 'food', 'is', 'chocolate'],
+          extras: ['like', 'are'],
+          punct: '.'
+        },
+        {
+          ru: 'Я не люблю чипсы.',
+          answer: ['I', 'don’t', 'like', 'chips'],
+          extras: ['Do', 'happy'],
+          punct: '.'
+        },
+        {
+          ru: 'Моя любимая еда — банановый торт.',
+          answer: ['My', 'favourite', 'food', 'is', 'banana', 'cake'],
+          extras: ['you', 'juice'],
+          punct: '.'
+        }
+      ];
+
+      var MENU_ITEMS = [
+        { id: 'task1', icon: '🕯️', title: '1. Свечки и цифры', sub: 'Numbers 1–12 (2 части)', border: '#f472b6' },
+        { id: 'task2', icon: '🍕', title: '2. Собери слово', sub: 'Food & Party (буквы)', border: '#f59e0b' },
+        { id: 'task3', icon: '🍎', title: '3. Множественное число', sub: 'Простые слова (+s)', border: '#10b981' },
+        { id: 'task4', icon: '🧃', title: '4. Вкусные пары', sub: 'Compound words (apple juice)', border: '#0ea5e9' },
+        { id: 'task5', icon: '🕵️', title: '5. Правда или Ложь', sub: 'have got / has got', border: '#8b5cf6' },
+        { id: 'task6', icon: '😄', title: '6. Конструктор фраз', sub: 'I like / My favourite food', border: '#ec4899' }
+      ];
+
+      /* =====================================================================
+       * STATE
+       * ===================================================================== */
+      var state = {
+        activeView: 'menu',
+        completed: {
+          task1: false,
+          task2: false,
+          task3: false,
+          task4: false,
+          task5: false,
+          task6: false
+        },
+        soundOn: true,
+        activeTeam: 0,
+        teams: [
+          { name: 'Тортики', emoji: '🎂', score: 0 },
+          { name: 'Шарики', emoji: '🎈', score: 0 }
+        ],
+        // Task 1
+        t1Mode: 'light', // 'light' | 'lightDone' | 'match' | 'done'
+        t1LightOrder: [],
+        t1LightIdx: 0,
+        t1LitCount: 0,
+        t1LightChecked: false,
+        t1LightOk: false,
+        t1MatchRound: 0, // 0 => 1..6, 1 => 7..12
+        t1MatchRoundDone: false,
+        t1NumsOrder: [],
+        t1WordsOrder: [],
+        t1SelectedNum: null,
+        t1SelectedWord: null,
+        t1Matched: [],
+        // Task 2
+        t2Order: [],
+        t2Idx: 0,
+        t2Done: false,
+        t2Pool: [],
+        t2Placed: [],
+        t2Checked: false,
+        t2Ok: false,
+        // Task 3
+        t3Order: [],
+        t3Idx: 0,
+        t3Done: false,
+        t3Checked: false,
+        t3Picked: null,
+        // Task 4
+        t4Order: [],
+        t4Idx: 0,
+        t4Done: false,
+        t4Pool: [],
+        t4Selected: [],
+        t4Checked: false,
+        t4Ok: false,
+        // Task 5
+        t5Order: [],
+        t5Idx: 0,
+        t5Done: false,
+        t5Checked: false,
+        t5Picked: null,
+        // Task 6
+        t6Order: [],
+        t6Idx: 0,
+        t6Done: false,
+        t6Pool: [],
+        t6Placed: [],
+        t6Checked: false,
+        t6Ok: false
+      };
+
+      /* =====================================================================
+       * UTILITIES: SHUFFLE, SOUND, TOAST, CONFETTI
+       * ===================================================================== */
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      var audioCtx = null;
+      function playTone(freq, dur, type, delay) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          var now = audioCtx.currentTime + (delay || 0);
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (e) {}
+      }
+
+      function sfxOk() {
+        playTone(523.25, 0.12, 'triangle', 0);
+        playTone(659.25, 0.14, 'triangle', 0.08);
+        playTone(783.99, 0.22, 'triangle', 0.16);
+      }
+
+      function sfxErr() {
+        playTone(220, 0.18, 'sawtooth', 0);
+        playTone(185, 0.22, 'sawtooth', 0.12);
+      }
+
+      function sfxWin() {
+        playTone(523.25, 0.12, 'triangle', 0);
+        playTone(659.25, 0.12, 'triangle', 0.1);
+        playTone(783.99, 0.12, 'triangle', 0.2);
+        playTone(1046.5, 0.35, 'triangle', 0.3);
+      }
+
+      var toastTimer = null;
+      function showToast(msg, type) {
+        var wrap = document.getElementById('toast-wrap');
+        if (!wrap) return;
+        wrap.innerHTML = '<div class="toast ' + (type || 'info') + '">' + msg + '</div>';
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          wrap.innerHTML = '';
+        }, 1600);
+      }
+
+      function launchConfetti() {
+        var canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        var colors = ['#ec4899', '#f59e0b', '#0ea5e9', '#10b981', '#8b5cf6', '#f43f5e'];
+        var parts = [];
+        for (var i = 0; i < 65; i++) {
+          parts.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * (0.1 + Math.random() * 0.25),
+            vx: (Math.random() - 0.5) * 10,
+            vy: -4 - Math.random() * 6,
+            g: 0.25 + Math.random() * 0.12,
+            s: 6 + Math.random() * 6,
+            c: colors[i % colors.length],
+            r: Math.random() * Math.PI
+          });
+        }
+        var start = Date.now();
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < parts.length; i++) {
+            var p = parts[i];
+            p.x += p.vx;
+            p.vy += p.g;
+            p.y += p.vy;
+            p.r += 0.12;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.r);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.6);
+            ctx.restore();
+          }
+          if (Date.now() - start < 1400) {
+            requestAnimationFrame(frame);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      /* =====================================================================
+       * DATA INITIALIZERS
+       * ===================================================================== */
+      function setupT1MatchRound(round) {
+        state.t1MatchRound = round;
+        state.t1MatchRoundDone = false;
+        var subset = round === 0 ? NUMBERS_ALL.slice(0, 6) : NUMBERS_ALL.slice(6, 12);
+        state.t1NumsOrder = shuffle(subset);
+        state.t1WordsOrder = shuffle(subset);
+        state.t1SelectedNum = null;
+        state.t1SelectedWord = null;
+        state.t1Matched = [];
+      }
+
+      function setupT2Word() {
+        var item = state.t2Order[state.t2Idx];
+        var letters = item.en.replace(/\s+/g, '').split('');
+        state.t2Pool = shuffle(letters).map(function (ch, idx) {
+          return { id: idx, ch: ch, used: false };
+        });
+        state.t2Placed = [];
+        state.t2Checked = false;
+        state.t2Ok = false;
+      }
+
+      function setupT4Round() {
+        var item = state.t4Order[state.t4Idx];
+        state.t4Pool = shuffle(item.pool);
+        state.t4Selected = [];
+        state.t4Checked = false;
+        state.t4Ok = false;
+      }
+
+      function setupT6Round() {
+        var item = state.t6Order[state.t6Idx];
+        var words = item.answer.concat(item.extras);
+        state.t6Pool = shuffle(words).map(function (w, idx) {
+          return { id: idx, text: w, used: false };
+        });
+        state.t6Placed = [];
+        state.t6Checked = false;
+        state.t6Ok = false;
+      }
+
+      function initAllData() {
+        state.t1Mode = 'light';
+        state.t1LightOrder = shuffle(NUMBERS_ALL).slice(0, 6);
+        state.t1LightIdx = 0;
+        state.t1LitCount = 0;
+        state.t1LightChecked = false;
+        state.t1LightOk = false;
+        setupT1MatchRound(0);
+
+        state.t2Order = shuffle(SPELL_WORDS);
+        state.t2Idx = 0;
+        state.t2Done = false;
+        setupT2Word();
+
+        state.t3Order = shuffle(PLURAL_ITEMS);
+        state.t3Idx = 0;
+        state.t3Done = false;
+        state.t3Checked = false;
+        state.t3Picked = null;
+
+        state.t4Order = shuffle(COMPOUND_ITEMS);
+        state.t4Idx = 0;
+        state.t4Done = false;
+        setupT4Round();
+
+        state.t5Order = shuffle(DETECTIVE_ITEMS);
+        state.t5Idx = 0;
+        state.t5Done = false;
+        state.t5Checked = false;
+        state.t5Picked = null;
+
+        state.t6Order = shuffle(SENTENCE_ITEMS);
+        state.t6Idx = 0;
+        state.t6Done = false;
+        setupT6Round();
+      }
+
+      /* =====================================================================
+       * HEADER & TEAMS
+       * ===================================================================== */
+      function updateHeader() {
+        var s0 = document.getElementById('score-team-0');
+        var s1 = document.getElementById('score-team-1');
+        if (s0) s0.textContent = state.teams[0].score + ' ⭐';
+        if (s1) s1.textContent = state.teams[1].score + ' ⭐';
+
+        var p0 = document.getElementById('pill-team-0');
+        var p1 = document.getElementById('pill-team-1');
+        if (p0) p0.classList.toggle('active', state.activeTeam === 0);
+        if (p1) p1.classList.toggle('active', state.activeTeam === 1);
+
+        var ind = document.getElementById('turn-indicator');
+        if (ind) {
+          var t = state.teams[state.activeTeam];
+          ind.className = 'turn-dot ' + (state.activeTeam === 0 ? 't0' : 't1');
+          ind.textContent = t.emoji + ' ' + t.name;
+        }
+
+        var sb = document.getElementById('sound-btn');
+        if (sb) sb.textContent = state.soundOn ? '🔊' : '🔇';
+      }
+
+      function awardPoint() {
+        state.teams[state.activeTeam].score += 1;
+        updateHeader();
+      }
+
+      window.switchTurn = function (manual) {
+        state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+        updateHeader();
+        if (manual) {
+          showToast('Ход переходит к команде «' + state.teams[state.activeTeam].name + '»!', 'info');
+        }
+      };
+
+      window.updateTeamName = function (idx, val) {
+        var clean = (val || '').trim();
+        state.teams[idx].name = clean || (idx === 0 ? 'Тортики' : 'Шарики');
+        updateHeader();
+      };
+
+      window.toggleSound = function () {
+        state.soundOn = !state.soundOn;
+        updateHeader();
+        if (state.soundOn) sfxOk();
+      };
+
+      window.appGoView = function (viewId) {
+        state.activeView = viewId;
+        if (viewId === 'results') {
+          sfxWin();
+          launchConfetti();
+        }
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.openTask = function (taskId) {
+        state.activeView = taskId;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.resetAllGame = function () {
+        state.teams[0].score = 0;
+        state.teams[1].score = 0;
+        state.activeTeam = 0;
+        state.completed = {
+          task1: false, task2: false, task3: false,
+          task4: false, task5: false, task6: false
+        };
+        state.activeView = 'menu';
+        initAllData();
+        render();
+        showToast('Игра начата заново! 🎉', 'info');
+      };
+
+      function renderTaskHeaderBar(label) {
+        return (
+          '<div class="top-task-bar">' +
+            '<button class="btn btn-ghost btn-sm" onclick="appGoView(\'menu\')">🏠 В меню</button>' +
+            '<span class="pill-counter">' + label + '</span>' +
+          '</div>'
+        );
+      }
+
+      /* =====================================================================
+       * MENU SCREEN
+       * ===================================================================== */
+      function renderMenu() {
+        var cards = MENU_ITEMS.map(function (item) {
+          var isDone = state.completed[item.id];
+          return (
+            '<button class="menu-card ' + (isDone ? 'done' : '') + '" style="border-color:' + (isDone ? '#10b981' : item.border) + ';" onclick="openTask(\'' + item.id + '\')">' +
+              (isDone ? '<span class="menu-badge">✅ Пройдено</span>' : '') +
+              '<div class="menu-card-icon">' + item.icon + '</div>' +
+              '<div>' +
+                '<div class="menu-card-title">' + item.title + '</div>' +
+                '<div class="menu-card-sub">' + item.sub + '</div>' +
+              '</div>' +
+              '<div class="btn btn-ghost btn-sm" style="width:fit-content;">' +
+                (isDone ? '🔄 Открыть снова' : '▶️ Начать') +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        return (
+          '<section>' +
+            '<div class="menu-hero">' +
+              '<div style="font-size:48px;line-height:1.1;margin-bottom:6px;">🎂🎉🎈</div>' +
+              '<h1>Happy Birthday Party!</h1>' +
+              '<p>English Review • Grade 2 • Выберите задание из меню</p>' +
+            '</div>' +
+            '<div class="menu-grid">' +
+              cards +
+              '<button class="menu-card" style="border-color:#f59e0b;background:#fffbeb;" onclick="appGoView(\'results\')">' +
+                '<div class="menu-card-icon">🏆</div>' +
+                '<div>' +
+                  '<div class="menu-card-title">🏆 Итоги</div>' +
+                  '<div class="menu-card-sub">Победитель и счёт двух команд</div>' +
+                '</div>' +
+                '<div class="btn btn-amber btn-sm" style="width:fit-content;">Открыть итоги ➡️</div>' +
+              '</button>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      /* =====================================================================
+       * TASK 1: CANDLES & NUMBERS (1–12), 2 PARTS
+       * ===================================================================== */
+      function buildCakeSVG(litCount) {
+        var colors = ['#38bdf8', '#fb7185', '#a78bfa', '#34d399', '#fbbf24', '#f472b6'];
+        var candles = '';
+        for (var i = 0; i < 12; i++) {
+          var row = i < 6 ? 0 : 1;
+          var col = i < 6 ? i : i - 6;
+          var cx = row === 0 ? 115 + col * 42 : 136 + col * 34;
+          var baseY = row === 0 ? 128 : 168;
+          var lit = i < litCount;
+          var bodyColor = colors[i % colors.length];
+          candles +=
+            '<g class="candle-hit" onclick="t1ToggleCandle(' + i + ')" transform="translate(' + cx + ',' + baseY + ')">' +
+              '<rect x="-7" y="-44" width="14" height="44" rx="5" fill="' + (lit ? bodyColor : '#e2e8f0') + '" stroke="' + (lit ? '#ffffff' : '#94a3b8') + '" stroke-width="2" />' +
+              '<line x1="0" y1="-44" x2="0" y2="-52" stroke="#334155" stroke-width="2.5" stroke-linecap="round" />' +
+              (lit
+                ? '<g class="flame-group">' +
+                    '<path d="M0 -72 C8 -61, 8 -54, 0 -52 C-8 -54, -8 -61, 0 -72 Z" fill="#f97316" />' +
+                    '<path d="M0 -65 C4 -59, 4 -55, 0 -53.5 C-4 -55, -4 -59, 0 -65 Z" fill="#fef08a" />' +
+                  '</g>'
+                : '') +
+            '</g>';
+        }
+
+        return (
+          '<div class="cake-wrap">' +
+            '<svg class="cake-svg" viewBox="0 0 440 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Праздничный торт со свечками">' +
+              '<ellipse cx="220" cy="252" rx="175" ry="18" fill="#cbd5e1" opacity="0.7" />' +
+              '<ellipse cx="220" cy="244" rx="166" ry="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" />' +
+              '<rect x="78" y="168" width="284" height="72" rx="22" fill="#f472b6" stroke="#db2777" stroke-width="4" />' +
+              '<path d="M78 188 Q105 206 132 188 T186 188 T240 188 T294 188 T362 188 L362 174 Q362 162 346 162 L94 162 Q78 162 78 174 Z" fill="#fff7ed" />' +
+              '<rect x="102" y="114" width="236" height="58" rx="18" fill="#fbbf24" stroke="#d97706" stroke-width="4" />' +
+              '<path d="M102 132 Q125 148 148 132 T194 132 T240 132 T286 132 T338 132 L338 122 Q338 110 324 110 L116 110 Q102 110 102 122 Z" fill="#ffffff" />' +
+              candles +
+            '</svg>' +
+          '</div>'
+        );
+      }
+
+      window.t1ToggleCandle = function (idx) {
+        if (state.t1LightChecked) return;
+        if (idx < state.t1LitCount) {
+          state.t1LitCount = idx;
+        } else {
+          state.t1LitCount = idx + 1;
+        }
+        playTone(380 + state.t1LitCount * 28, 0.08, 'sine', 0);
+        render();
+      };
+
+      window.t1Adjust = function (delta) {
+        if (state.t1LightChecked) return;
+        state.t1LitCount = Math.max(0, Math.min(12, state.t1LitCount + delta));
+        playTone(380 + state.t1LitCount * 28, 0.08, 'sine', 0);
+        render();
+      };
+
+      window.t1CheckLight = function () {
+        if (state.t1LightChecked) return;
+        var target = state.t1LightOrder[state.t1LightIdx];
+        state.t1LightChecked = true;
+        state.t1LightOk = state.t1LitCount === target.n;
+        if (state.t1LightOk) {
+          awardPoint();
+          sfxOk();
+          showToast('Верно! ' + target.word + ' = ' + target.n + ' ⭐', 'ok');
+        } else {
+          sfxErr();
+          showToast('Нужно было зажечь ' + target.n + ' свечек!', 'err');
+        }
+        render();
+      };
+
+      window.t1NextLight = function () {
+        if (state.t1LightIdx + 1 >= state.t1LightOrder.length) {
+          state.t1Mode = 'lightDone';
+          sfxWin();
+          launchConfetti();
+        } else {
+          state.t1LightIdx += 1;
+          state.t1LitCount = 0;
+          state.t1LightChecked = false;
+          state.t1LightOk = false;
+          switchTurn(false);
+        }
+        render();
+      };
+
+      window.t1StartPartB = function () {
+        setupT1MatchRound(0);
+        state.t1Mode = 'match';
+        render();
+      };
+
+      window.t1PickNum = function (n) {
+        if (state.t1Matched.indexOf(n) !== -1) return;
+        state.t1SelectedNum = state.t1SelectedNum === n ? null : n;
+        t1CheckPair();
+      };
+
+      window.t1PickWord = function (n) {
+        if (state.t1Matched.indexOf(n) !== -1) return;
+        state.t1SelectedWord = state.t1SelectedWord === n ? null : n;
+        t1CheckPair();
+      };
+
+      function t1CheckPair() {
+        if (state.t1SelectedNum !== null && state.t1SelectedWord !== null) {
+          if (state.t1SelectedNum === state.t1SelectedWord) {
+            state.t1Matched.push(state.t1SelectedNum);
+            state.t1SelectedNum = null;
+            state.t1SelectedWord = null;
+            awardPoint();
+            sfxOk();
+            showToast('Отличная пара! +1 ⭐', 'ok');
+            if (state.t1Matched.length === 6) {
+              state.t1MatchRoundDone = true;
+              sfxWin();
+              launchConfetti();
+            } else {
+              switchTurn(false);
+            }
+          } else {
+            state.t1SelectedNum = null;
+            state.t1SelectedWord = null;
+            sfxErr();
+            showToast('Не совпало, попробуй ещё!', 'err');
+            switchTurn(false);
+          }
+        }
+        render();
+      }
+
+      window.t1NextMatchRound = function () {
+        if (state.t1MatchRound === 0) {
+          setupT1MatchRound(1);
+        } else {
+          state.completed.task1 = true;
+          state.t1Mode = 'done';
+          sfxWin();
+          launchConfetti();
+        }
+        render();
+      };
+
+      function renderTask1() {
+        var target = state.t1LightOrder[state.t1LightIdx];
+        var html =
+          '<section class="stage-card">' +
+            renderTaskHeaderBar('Задание 1 из 6') +
+            '<div class="stage-header">' +
+              '<div>' +
+                '<h2 class="stage-title">🕯️ 1. Свечки и цифры (1–12)</h2>' +
+                '<p class="stage-sub">' + (state.t1Mode === 'light' || state.t1Mode === 'lightDone' ? 'Часть A: Зажги свечки на торте' : 'Часть B: Шарики — найди пару') + '</p>' +
+              '</div>' +
+            '</div>';
+
+        if (state.t1Mode === 'light') {
+          html +=
+            '<div class="panel" style="background:#fdf2f8;border-color:#f9a8d4;">' +
+              '<div class="pill-counter" style="display:inline-block;margin-bottom:8px;">Раунд ' + (state.t1LightIdx + 1) + ' / ' + state.t1LightOrder.length + '</div>' +
+              '<div style="font-size:15px;font-weight:800;color:#9d174d;margin-bottom:4px;">Зажги столько свечек:</div>' +
+              '<div style="font-size:34px;font-weight:900;color:#db2777;margin-bottom:8px;">' + target.word + '</div>' +
+              buildCakeSVG(state.t1LitCount) +
+              '<div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">' +
+                '<button class="btn btn-ghost btn-sm" onclick="t1Adjust(-1)" ' + (state.t1LightChecked ? 'disabled' : '') + '>− 1</button>' +
+                '<span class="pill-counter">Зажжено: ' + state.t1LitCount + '</span>' +
+                '<button class="btn btn-ghost btn-sm" onclick="t1Adjust(1)" ' + (state.t1LightChecked ? 'disabled' : '') + '>+ 1</button>' +
+              '</div>' +
+            '</div>';
+
+          if (!state.t1LightChecked) {
+            html += '<div style="text-align:center;"><button class="btn btn-pink btn-lg" onclick="t1CheckLight()">✅ Проверить</button></div>';
+          } else {
+            var isLast = state.t1LightIdx + 1 >= state.t1LightOrder.length;
+            html +=
+              '<div class="feedback-box ' + (state.t1LightOk ? 'feedback-ok' : 'feedback-err') + '">' +
+                '<div style="font-size:19px;margin-bottom:10px;">' +
+                  (state.t1LightOk ? '🎉 Отлично! ' + target.word + ' = ' + target.n : 'Правильный ответ: ' + target.word + ' = ' + target.n) +
+                '</div>' +
+                '<button class="btn btn-pink btn-lg" onclick="t1NextLight()">' + (isLast ? 'Завершить часть A ➡️' : 'Следующее число ➡️') + '</button>' +
+              '</div>';
+          }
+        } else if (state.t1Mode === 'lightDone') {
+          html +=
+            '<div class="complete-panel">' +
+              '<div style="font-size:56px;">🕯️🎉</div>' +
+              '<h3>Часть A завершена!</h3>' +
+              '<p style="font-weight:800;color:#475569;margin:0;">Отлично! Теперь переходим ко 2-й части — соединяем цифры и слова на шариках.</p>' +
+              '<div class="complete-actions">' +
+                '<button class="btn btn-sky btn-lg" onclick="t1StartPartB()">➡️ Перейти ко 2-й части</button>' +
+                '<button class="btn btn-ghost" onclick="appGoView(\'menu\')">🏠 В меню</button>' +
+              '</div>' +
+            '</div>';
+        } else if (state.t1Mode === 'match') {
+          html +=
+            '<div class="submode-bar">' +
+              '<span class="pill-counter">Раунд ' + (state.t1MatchRound + 1) + ' / 2 (числа ' + (state.t1MatchRound === 0 ? '1–6' : '7–12') + ')</span>' +
+              '<span class="pill-counter">Найдено: ' + state.t1Matched.length + ' / 6</span>' +
+            '</div>' +
+            '<div class="match-grid">' +
+              '<div class="match-col">' +
+                state.t1NumsOrder.map(function (p) {
+                  var cls = 'balloon-btn';
+                  if (state.t1Matched.indexOf(p.n) !== -1) cls += ' matched';
+                  else if (state.t1SelectedNum === p.n) cls += ' selected';
+                  return '<button class="' + cls + '" onclick="t1PickNum(' + p.n + ')">🎈 ' + p.n + '</button>';
+                }).join('') +
+              '</div>' +
+              '<div class="match-col">' +
+                state.t1WordsOrder.map(function (p) {
+                  var cls = 'balloon-btn word-btn';
+                  if (state.t1Matched.indexOf(p.n) !== -1) cls += ' matched';
+                  else if (state.t1SelectedWord === p.n) cls += ' selected';
+                  return '<button class="' + cls + '" onclick="t1PickWord(' + p.n + ')">' + p.word + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>';
+          if (state.t1MatchRoundDone) {
+            html +=
+              '<div class="feedback-box feedback-ok">' +
+                '<div style="font-size:19px;margin-bottom:10px;">🎉 Все пары в этом раунде найдены!</div>' +
+                '<button class="btn btn-sky btn-lg" onclick="t1NextMatchRound()">' +
+                  (state.t1MatchRound === 0 ? '➡️ Перейти к числам 7–12' : '🎉 Завершить задание 1') +
+                '</button>' +
+              '</div>';
+          }
+        } else {
+          html +=
+            '<div class="complete-panel">' +
+              '<div style="font-size:56px;">🏆🕯️🎈</div>' +
+              '<h3>Задание 1 выполнено!</h3>' +
+              '<p style="font-weight:800;color:#475569;margin:0;">Молодцы! Вы знаете все числа от 1 до 12.</p>' +
+              '<div class="complete-actions">' +
+                '<button class="btn btn-amber btn-lg" onclick="openTask(\'task2\')">➡️ Перейти к следующему этапу</button>' +
+                '<button class="btn btn-ghost" onclick="appGoView(\'menu\')">🏠 В меню</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        html += '</section>';
+        return html;
+      }
+
+      /* =====================================================================
+       * TASK 2: SPELL WORD FROM LETTER TILES
+       * ===================================================================== */
+      window.t2PickLetter = function (tileId) {
+        if (state.t2Checked) return;
+        for (var i = 0; i < state.t2Pool.length; i++) {
+          if (state.t2Pool[i].id === tileId && !state.t2Pool[i].used) {
+            state.t2Pool[i].used = true;
+            state.t2Placed.push({ id: tileId, ch: state.t2Pool[i].ch });
+            playTone(440 + state.t2Placed.length * 25, 0.06, 'sine', 0);
+            break;
+          }
+        }
+        render();
+      };
+
+      window.t2RemoveLetter = function (pos) {
+        if (state.t2Checked || pos < 0 || pos >= state.t2Placed.length) return;
+        var rem = state.t2Placed.splice(pos, 1)[0];
+        for (var i = 0; i < state.t2Pool.length; i++) {
+          if (state.t2Pool[i].id === rem.id) {
+            state.t2Pool[i].used = false;
+            break;
+          }
+        }
+        render();
+      };
+
+      window.t2Backspace = function () {
+        if (state.t2Checked || state.t2Placed.length === 0) return;
+        window.t2RemoveLetter(state.t2Placed.length - 1);
+      };
+
+      window.t2Clear = function () {
+        if (state.t2Checked) return;
+        state.t2Placed = [];
+        for (var i = 0; i < state.t2Pool.length; i++) state.t2Pool[i].used = false;
+        render();
+      };
+
+      window.t2Check = function () {
+        if (state.t2Checked) return;
+        var item = state.t2Order[state.t2Idx];
+        var target = item.en.replace(/\s+/g, '').toLowerCase();
+        var built = state.t2Placed.map(function (x) { return x.ch; }).join('').toLowerCase();
+        state.t2Checked = true;
+        state.t2Ok = built === target;
+        if (state.t2Ok) {
+          awardPoint();
+          sfxOk();
+          showToast('Браво! ' + item.en + ' ⭐', 'ok');
+        } else {
+          sfxErr();
+          showToast('Правильное слово: ' + item.en, 'err');
+        }
+        render();
+      };
+
+      window.t2Next = function () {
+        if (state.t2Idx + 1 >= state.t2Order.length) {
+          state.t2Done = true;
+          state.completed.task2 = true;
+          sfxWin();
+          launchConfetti();
+        } else {
+          state.t2Idx += 1;
+          setupT2Word();
+          switchTurn(false);
+        }
+        render();
+      };
+
+      function renderTask2() {
+        if (state.t2Done) {
+          return (
+            '<section class="stage-card" style="border-color:#fcd34d;">' +
+              renderTaskHeaderBar('Задание 2 из 6') +
+              '<div class="complete-panel">' +
+                '<div style="font-size:56px;">🏆🍕</div>' +
+                '<h3>Задание 2 выполнено!</h3>' +
+                '<p style="font-weight:800;color:#475569;margin:0;">Все слова Food & Party собраны!</p>' +
+                '<div class="complete-actions">' +
+                  '<button class="btn btn-mint btn-lg" onclick="openTask(\'task3\')">➡️ Перейти к следующему этапу</button>' +
+                  '<button class="btn btn-ghost" onclick="appGoView(\'menu\')">🏠 В меню</button>' +
+                '</div>' +
+              '</div>' +
+            '</section>'
+          );
+        }
+
+        var item = state.t2Order[state.t2Idx];
+        var cursor = 0;
+        var slotsHtml = item.en.split('').map(function (ch) {
+          if (ch === ' ') return '<span class="letter-slot space-slot"></span>';
+          var placed = state.t2Placed[cursor];
+          var myPos = cursor;
+          cursor++;
+          if (placed) {
+            return '<button class="letter-slot filled" onclick="t2RemoveLetter(' + myPos + ')">' + placed.ch + '</button>';
+          }
+          return '<span class="letter-slot"></span>';
+        }).join('');
+
+        var poolHtml = state.t2Pool.map(function (t) {
+          return '<button class="letter-tile" ' + (t.used || state.t2Checked ? 'disabled' : '') + ' onclick="t2PickLetter(' + t.id + ')">' + t.ch + '</button>';
+        }).join('');
+
+        return (
+          '<section class="stage-card" style="border-color:#fcd34d;">' +
+            renderTaskHeaderBar('Задание 2 из 6') +
+            '<div class="stage-header">' +
+              '<div>' +
+                '<h2 class="stage-title">🍕 2. Собери слово из букв</h2>' +
+                '<p class="stage-sub">Нажимай на буквы по порядку. Нажми на букву в ячейке, чтобы убрать её.</p>' +
+              '</div>' +
+              '<span class="pill-counter">' + (state.t2Idx + 1) + ' / ' + state.t2Order.length + '</span>' +
+            '</div>' +
+            '<div class="panel" style="background:#fffbeb;border-color:#fde68a;">' +
+              '<div style="font-size:56px;line-height:1.1;">' + item.emoji + '</div>' +
+              '<div style="font-size:22px;font-weight:900;color:#92400e;margin-top:6px;">' + item.ru + '</div>' +
+              '<div class="word-slots">' + slotsHtml + '</div>' +
+              '<div class="tile-pool">' + poolHtml + '</div>' +
+            '</div>' +
+            (!state.t2Checked
+              ? '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">' +
+                  '<button class="btn btn-ghost" onclick="t2Backspace()">⌫ Убрать букву</button>' +
+                  '<button class="btn btn-ghost" onclick="t2Clear()">🗑️ Очистить всё</button>' +
+                  '<button class="btn btn-amber btn-lg" onclick="t2Check()">✅ Проверить</button>' +
+                '</div>'
+              : '<div class="feedback-box ' + (state.t2Ok ? 'feedback-ok' : 'feedback-err') + '">' +
+                  '<div style="font-size:19px;margin-bottom:10px;">' + (state.t2Ok ? '🎉 Отлично! ' + item.en : 'Правильное слово: ' + item.en) + '</div>' +
+                  '<button class="btn btn-amber btn-lg" onclick="t2Next()">' + (state.t2Idx + 1 >= state.t2Order.length ? 'Завершить задание 2 ➡️' : 'Следующее слово ➡️') + '</button>' +
+                '</div>') +
+          '</section>'
+        );
+      }
+
+      /* =====================================================================
+       * TASK 3: PLURALS (+s)
+       * ===================================================================== */
+      window.t3Answer = function (choice) {
+        if (state.t3Checked) return;
+        var item = state.t3Order[state.t3Idx];
+        state.t3Checked = true;
+        state.t3Picked = choice;
+        if (choice === item.plural) {
+          awardPoint();
+          sfxOk();
+          showToast('Верно! ' + item.count + ' ' + item.plural + ' ⭐', 'ok');
+        } else {
+          sfxErr();
+          showToast('Во множественном числе добавляем -s!', 'err');
+        }
+        render();
+      };
+
+      window.t3Next = function () {
+        if (state.t3Idx + 1 >= state.t3Order.length) {
+          state.t3Done = true;
+          state.completed.task3 = true;
+          sfxWin();
+          launchConfetti();
+        } else {
+          state.t3Idx += 1;
+          state.t3Checked = false;
+          state.t3Picked = null;
+          switchTurn(false);
+        }
+        render();
+      };
+
+      function renderTask3() {
+        if (state.t3Done) {
+          return (
+            '<section class="stage-card" style="border-color:#6ee7b7;">' +
+              renderTaskHeaderBar('Задание 3 из 6') +
+              '<div class="complete-panel">' +
+                '<div style="font-size:56px;">🏆🍎</div>' +
+                '<h3>Задание 3 выполнено!</h3>' +
+                '<p style="font-weight:800;color:#475569;margin:0;">Отлично! Множественное число (+s) повторили.</p>' +
+                '<div class="complete-actions">' +
+                  '<button class="btn btn-sky btn-lg" onclick="openTask(\'task4\')">➡️ Перейти к следующему этапу</button>' +
+                  '<button class="btn btn-ghost" onclick="appGoView(\'menu\')">🏠 В меню</button>' +
+                '</div>' +
+              '</div>' +
+            '</section>'
+          );
+        }
+
+        var item = state.t3Order[state.t3Idx];
+        var emojis = '';
+        for (var i = 0; i < item.count; i++) emojis += item.emoji + ' ';
+        var opts = state.t3Idx % 2 === 0 ? [item.singular, item.plural] : [item.plural, item.singular];
+
+        return (
+          '<section class="stage-card" style="border-color:#6ee7b7;">' +
+            renderTaskHeaderBar('Задание 3 из 6') +
+            '<div class="stage-header">' +
+              '<div>' +
+                '<h2 class="stage-title">🍎 3. Множественное число (+s)</h2>' +
+                '<p class="stage-sub">Выбери правильный вариант для нескольких предметов!</p>' +
+              '</div>' +
+              '<span class="pill-counter">' + (state.t3Idx + 1) + ' / ' + state.t3Order.length + '</span>' +
+            '</div>' +
+            '<div class="panel" style="background:#ecfdf5;border-color:#a7f3d0;">' +
+              '<div style="font-size:44px;line-height:1.25;">' + emojis + '</div>' +
+              '<div style="font-size:20px;font-weight:900;color:#065f46;margin-top:8px;">' + item.ru + '</div>' +
+            '</div>' +
+            '<div class="choice-grid-2">' +
+              opts.map(function (o) {
+                var cls = 'choice-big';
+                if (state.t3Checked) {
+                  if (o === item.plural) cls += ' ok';
+                  else if (o === state.t3Picked) cls += ' err';
+                }
+                return '<button class="' + cls + '" ' + (state.t3Checked ? 'disabled' : '') + ' onclick="t3Answer(\'' + o + '\')">' + item.count + ' ' + o + '</button>';
+              }).join('') +
+            '</div>' +
+            (state.t3Checked
+              ? '<div class="feedback-box ' + (state.t3Picked === item.plural ? 'feedback-ok' : 'feedback-err') + '">' +
+                  '<div style="font-size:18px;margin-bottom:10px;">Правильно: <b>' + item.count + ' ' + item.plural + '</b> (добавляем -s)</div>' +
+                  '<button class="btn btn-mint btn-lg" onclick="t3Next()">' + (state.t3Idx + 1 >= state.t3Order.length ? 'Завершить задание 3 ➡️' : 'Дальше ➡️') + '</button>' +
+                '</div>'
+              : '') +
+          '</section>'
+        );
+      }
+
+      /* =====================================================================
+       * TASK 4: COMPOUND FOOD WORDS
+       * ===================================================================== */
+      window.t4Pick = function (w) {
+        if (state.t4Checked || state.t4Selected.length >= 2) return;
+        if (state.t4Selected.indexOf(w) !== -1) return;
+        state.t4Selected.push(w);
+        playTone(480 + state.t4Selected.length * 70, 0.08, 'sine', 0);
+        render();
+      };
+
+      window.t4Remove = function (idx) {
+        if (state.t4Checked) return;
+        state.t4Selected.splice(idx, 1);
+        render();
+      };
+
+      window.t4Check = function () {
+        if (state.t4Checked) return;
+        var item = state.t4Order[state.t4Idx];
+        state.t4Checked = true;
+        state.t4Ok = state.t4Selected[0] === item.w1 && state.t4Selected[1] === item.w2;
+        if (state.t4Ok) {
+          awardPoint();
+          sfxOk();
+          showToast('Вкусно! ' + item.w1 + ' ' + item.w2 + ' ⭐', 'ok');
+        } else {
+          sfxErr();
+          showToast('Правильно: ' + item.w1 + ' ' + item.w2, 'err');
+        }
+        render();
+      };
+
+      window.t4Next = function () {
+        if (state.t4Idx + 1 >= state.t4Order.length) {
+          state.t4Done = true;
+          state.completed.task4 = true;
+          sfxWin();
+          launchConfetti();
+        } else {
+          state.t4Idx += 1;
+          setupT4Round();
+          switchTurn(false);
+        }
+        render();
+      };
+
+      function renderTask4() {
+        if (state.t4Done) {
+          return (
+            '<section class="stage-card" style="border-color:#7dd3fc;">' +
+              renderTaskHeaderBar('Задание 4 из 6') +
+              '<div class="complete-panel">' +
+                '<div style="font-size:56px;">🏆🧃</div>' +
+                '<h3>Задание 4 выполнено!</h3>' +
+                '<p style="font-weight:800;color:#475569;margin:0;">Все вкусные пары собраны!</p>' +
+                '<div class="complete-actions">' +
+                  '<button class="btn btn-violet btn-lg" onclick="openTask(\'task5\')">➡️ Перейти к следующему этапу</button>' +
+                  '<button class="btn btn-ghost" onclick="appGoView(\'menu\')">🏠 В меню</button>' +
+                '</div>' +
+              '</div>' +
+            '</section>'
+          );
+        }
+
+        var item = state.t4Order[state.t4Idx];
+        return (
+          '<section class="stage-card" style="border-color:#7dd3fc;">' +
+            renderTaskHeaderBar('Задание 4 из 6') +
+            '<div class="stage-header">' +
+              '<div>' +
+                '<h2 class="stage-title">🧃 4. Вкусные пары (Compound words)</h2>' +
+                '<p class="stage-sub">Выбери 2 слова по порядку, чтобы собрать вкусное сочетание!</p>' +
+              '</div>' +
+              '<span class="pill-counter">' + (state.t4Idx + 1) + ' / ' + state.t4Order.length + '</span>' +
+            '</div>' +
+            '<div class="panel" style="background:#f0f9ff;border-color:#bae6fd;">' +
+              '<div style="font-size:48px;">' + item.e1 + ' + ' + item.e2 + '</div>' +
+              '<div style="font-size:22px;font-weight:900;color:#0369a1;margin-top:6px;">' + item.ru + '</div>' +
+              '<div class="sentence-zone" style="border-color:#38bdf8;background:#e0f2fe;">' +
+                (state.t4Selected.length === 0
+                  ? '<span style="color:#64748b;font-weight:800;">Нажми 2 слова ниже...</span>'
+                  : state.t4Selected.map(function (w, i) {
+                      return '<button class="word-chip compound-placed" onclick="t4Remove(' + i + ')">' + w + '</button>';
+                    }).join('')) +
+              '</div>' +
+              '<div class="tile-pool">' +
+                state.t4Pool.map(function (w) {
+                  var used = state.t4Selected.indexOf(w) !== -1;
+                  return '<button class="word-chip" ' + (used || state.t4Checked ? 'disabled' : '') + ' onclick="t4Pick(\'' + w + '\')">' + w + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            (!state.t4Checked
+              ? '<div style="text-align:center;"><button class="btn btn-sky btn-lg" ' + (state.t4Selected.length < 2 ? 'disabled' : '') + ' onclick="t4Check()">✅ Проверить</button></div>'
+              : '<div class="feedback-box ' + (state.t4Ok ? 'feedback-ok' : 'feedback-err') + '">' +
+                  '<div style="font-size:19px;margin-bottom:10px;">' + (state.t4Ok ? '🎉 Верно: ' : 'Правильно: ') + '<b>' + item.w1 + ' ' + item.w2 + '</b></div>' +
+                  '<button class="btn btn-sky btn-lg" onclick="t4Next()">' + (state.t4Idx + 1 >= state.t4Order.length ? 'Завершить задание 4 ➡️' : 'Следующая пара ➡️') + '</button>' +
+                '</div>') +
+          '</section>'
+        );
+      }
+
+      /* =====================================================================
+       * TASK 5: TRUE / FALSE (have got / has got)
+       * ===================================================================== */
+      window.t5Answer = function (val) {
+        if (state.t5Checked) return;
+        var item = state.t5Order[state.t5Idx];
+        state.t5Checked = true;
+        state.t5Picked = val;
+        if (val === item.isTrue) {
+          awardPoint();
+          sfxOk();
+          showToast('Отлично, детектив! +1 ⭐', 'ok');
+        } else {
+          sfxErr();
+          showToast('Не угадал, посмотри разбор!', 'err');
+        }
+        render();
+      };
+
+      window.t5Next = function () {
+        if (state.t5Idx + 1 >= state.t5Order.length) {
+          state.t5Done = true;
+          state.completed.task5 = true;
+          sfxWin();
+          launchConfetti();
+        } else {
+          state.t5Idx += 1;
+          state.t5Checked = false;
+          state.t5Picked = null;
+          switchTurn(false);
+        }
+        render();
+      };
+
+      function renderTask5() {
+        if (state.t5Done) {
+          return (
+            '<section class="stage-card" style="border-color:#c4b5fd;">' +
+              renderTaskHeaderBar('Задание 5 из 6') +
+              '<div class="complete-panel">' +
+                '<div style="font-size:56px;">🏆🕵️</div>' +
+                '<h3>Задание 5 выполнено!</h3>' +
+                '<p style="font-weight:800;color:#475569;margin:0;">Отличные детективы! have got / has got повторили.</p>' +
+                '<div class="complete-actions">' +
+                  '<button class="btn btn-pink btn-lg" onclick="openTask(\'task6\')">➡️ Перейти к следующему этапу</button>' +
+                  '<button class="btn btn-ghost" onclick="appGoView(\'menu\')">🏠 В меню</button>' +
+                '</div>' +
+              '</div>' +
+            '</section>'
+          );
+        }
+
+        var item = state.t5Order[state.t5Idx];
+        return (
+          '<section class="stage-card" style="border-color:#c4b5fd;">' +
+            renderTaskHeaderBar('Задание 5 из 6') +
+            '<div class="stage-header">' +
+              '<div>' +
+                '<h2 class="stage-title">🕵️ 5. Правда или Ложь (have got / has got)</h2>' +
+                '<p class="stage-sub">Посмотри на карточку героя: верное ли предложение?</p>' +
+              '</div>' +
+              '<span class="pill-counter">' + (state.t5Idx + 1) + ' / ' + state.t5Order.length + '</span>' +
+            '</div>' +
+            '<div class="panel" style="background:#f5f3ff;border-color:#ddd6fe;">' +
+              '<div style="font-size:20px;font-weight:900;color:#5b21b6;">' + item.hero + '</div>' +
+              '<div class="detective-lists">' +
+                item.has.map(function (h) {
+                  return '<span class="detective-item has">✅ ' + h.e + ' ' + h.t + '</span>';
+                }).join('') +
+                item.no.map(function (n) {
+                  return '<span class="detective-item no">❌ ' + n.e + ' ' + n.t + '</span>';
+                }).join('') +
+              '</div>' +
+              '<div style="font-size:24px;font-weight:900;color:#1e293b;margin-top:16px;padding:12px;background:#fff;border-radius:16px;border:2px solid #e2e8f0;">“' + item.sentence + '”</div>' +
+            '</div>' +
+            (!state.t5Checked
+              ? '<div class="choice-grid-2">' +
+                  '<button class="btn btn-mint btn-lg" onclick="t5Answer(true)">✅ Правда (True)</button>' +
+                  '<button class="btn btn-rose btn-lg" onclick="t5Answer(false)">❌ Ложь (False)</button>' +
+                '</div>'
+              : '<div class="feedback-box ' + (state.t5Picked === item.isTrue ? 'feedback-ok' : 'feedback-err') + '">' +
+                  '<div style="font-size:18px;margin-bottom:10px;">' + item.explain + '</div>' +
+                  '<button class="btn btn-violet btn-lg" onclick="t5Next()">' + (state.t5Idx + 1 >= state.t5Order.length ? 'Завершить задание 5 ➡️' : 'Следующий герой ➡️') + '</button>' +
+                '</div>') +
+          '</section>'
+        );
+      }
+
+      /* =====================================================================
+       * TASK 6: SENTENCE BUILDER (like / favourite)
+       * ===================================================================== */
+      window.t6Pick = function (id) {
+        if (state.t6Checked) return;
+        for (var i = 0; i < state.t6Pool.length; i++) {
+          if (state.t6Pool[i].id === id && !state.t6Pool[i].used) {
+            state.t6Pool[i].used = true;
+            state.t6Placed.push({ id: id, text: state.t6Pool[i].text });
+            playTone(420 + state.t6Placed.length * 40, 0.06, 'sine', 0);
+            break;
+          }
+        }
+        render();
+      };
+
+      window.t6Remove = function (pos) {
+        if (state.t6Checked) return;
+        var rem = state.t6Placed.splice(pos, 1)[0];
+        for (var i = 0; i < state.t6Pool.length; i++) {
+          if (state.t6Pool[i].id === rem.id) {
+            state.t6Pool[i].used = false;
+            break;
+          }
+        }
+        render();
+      };
+
+      window.t6Clear = function () {
+        if (state.t6Checked) return;
+        state.t6Placed = [];
+        for (var i = 0; i < state.t6Pool.length; i++) state.t6Pool[i].used = false;
+        render();
+      };
+
+      window.t6Check = function () {
+        if (state.t6Checked) return;
+        var item = state.t6Order[state.t6Idx];
+        var built = state.t6Placed.map(function (x) { return x.text; }).join(' ');
+        var target = item.answer.join(' ');
+        state.t6Checked = true;
+        state.t6Ok = built === target;
+        if (state.t6Ok) {
+          awardPoint();
+          sfxOk();
+          showToast('Отличное предложение! +1 ⭐', 'ok');
+        } else {
+          sfxErr();
+          showToast('Правильно: ' + target + item.punct, 'err');
+        }
+        render();
+      };
+
+      window.t6Next = function () {
+        if (state.t6Idx + 1 >= state.t6Order.length) {
+          state.t6Done = true;
+          state.completed.task6 = true;
+          sfxWin();
+          launchConfetti();
+        } else {
+          state.t6Idx += 1;
+          setupT6Round();
+          switchTurn(false);
+        }
+        render();
+      };
+
+      function renderTask6() {
+        if (state.t6Done) {
+          return (
+            '<section class="stage-card" style="border-color:#d8b4fe;">' +
+              renderTaskHeaderBar('Задание 6 из 6') +
+              '<div class="complete-panel">' +
+                '<div style="font-size:56px;">🏆🎉</div>' +
+                '<h3>Все 6 заданий пройдены!</h3>' +
+                '<p style="font-weight:800;color:#475569;margin:0;">Время узнать, какая команда победила!</p>' +
+                '<div class="complete-actions">' +
+                  '<button class="btn btn-amber btn-lg" onclick="appGoView(\'results\')">🏆 Посмотреть итоги</button>' +
+                  '<button class="btn btn-ghost" onclick="appGoView(\'menu\')">🏠 В меню</button>' +
+                '</div>' +
+              '</div>' +
+            '</section>'
+          );
+        }
+
+        var item = state.t6Order[state.t6Idx];
+        var niceAnswer = item.answer.join(' ') + item.punct;
+
+        return (
+          '<section class="stage-card" style="border-color:#d8b4fe;">' +
+            renderTaskHeaderBar('Задание 6 из 6') +
+            '<div class="stage-header">' +
+              '<div>' +
+                '<h2 class="stage-title">😄 6. Конструктор фраз</h2>' +
+                '<p class="stage-sub">Собери предложение по порядку. Осторожно: есть лишние слова!</p>' +
+              '</div>' +
+              '<span class="pill-counter">' + (state.t6Idx + 1) + ' / ' + state.t6Order.length + '</span>' +
+            '</div>' +
+            '<div class="panel" style="background:#fdf4ff;border-color:#f0abfc;">' +
+              '<div style="font-size:21px;font-weight:900;color:#86198f;">' + item.ru + '</div>' +
+              '<div class="sentence-zone">' +
+                (state.t6Placed.length === 0
+                  ? '<span style="color:#64748b;font-weight:800;">Нажимай на слова ниже...</span>'
+                  : state.t6Placed.map(function (w, i) {
+                      return '<button class="word-chip placed" onclick="t6Remove(' + i + ')">' + w.text + '</button>';
+                    }).join('') + '<span style="font-size:22px;font-weight:900;color:#6d28d9;">' + item.punct + '</span>') +
+              '</div>' +
+              '<div class="tile-pool">' +
+                state.t6Pool.map(function (w) {
+                  return '<button class="word-chip" ' + (w.used || state.t6Checked ? 'disabled' : '') + ' onclick="t6Pick(' + w.id + ')">' + w.text + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            (!state.t6Checked
+              ? '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">' +
+                  '<button class="btn btn-ghost" onclick="t6Clear()">🗑️ Очистить</button>' +
+                  '<button class="btn btn-violet btn-lg" onclick="t6Check()">✅ Проверить</button>' +
+                '</div>'
+              : '<div class="feedback-box ' + (state.t6Ok ? 'feedback-ok' : 'feedback-err') + '">' +
+                  '<div style="font-size:19px;margin-bottom:10px;">' + (state.t6Ok ? '🎉 Супер! ' : 'Правильная фраза: ') + '<b>' + niceAnswer + '</b></div>' +
+                  '<button class="btn btn-violet btn-lg" onclick="t6Next()">' + (state.t6Idx + 1 >= state.t6Order.length ? 'Завершить задание 6 ➡️' : 'Следующая фраза ➡️') + '</button>' +
+                '</div>') +
+          '</section>'
+        );
+      }
+
+      /* =====================================================================
+       * RESULTS SCREEN
+       * ===================================================================== */
+      function renderResults() {
+        var s0 = state.teams[0].score;
+        var s1 = state.teams[1].score;
+        var title = 'Победила дружба! 🤝🎉';
+        if (s0 > s1) title = 'Победила команда «' + state.teams[0].name + '» ' + state.teams[0].emoji + '!';
+        else if (s1 > s0) title = 'Победила команда «' + state.teams[1].name + '» ' + state.teams[1].emoji + '!';
+
+        return (
+          '<section class="stage-card" style="border-color:#fbbf24;text-align:center;">' +
+            renderTaskHeaderBar('Итоги игры') +
+            '<div style="font-size:64px;margin-bottom:6px;">🏆🎂🎈</div>' +
+            '<h2 style="font-size:28px;font-weight:900;color:#1e293b;margin:0 0 8px;">' + title + '</h2>' +
+            '<p style="font-weight:800;color:#64748b;margin:0 0 18px;">Итоговый счёт вечеринки ко Дню Рождения</p>' +
+            '<div class="choice-grid-2" style="max-width:480px;margin:0 auto 20px;">' +
+              '<div class="panel" style="background:#fdf2f8;border-color:#f472b6;margin:0;">' +
+                '<div style="font-size:36px;">' + state.teams[0].emoji + '</div>' +
+                '<div style="font-weight:900;color:#9d174d;">' + state.teams[0].name + '</div>' +
+                '<div style="font-size:40px;font-weight:900;color:#db2777;">' + s0 + ' ⭐</div>' +
+              '</div>' +
+              '<div class="panel" style="background:#f0f9ff;border-color:#38bdf8;margin:0;">' +
+                '<div style="font-size:36px;">' + state.teams[1].emoji + '</div>' +
+                '<div style="font-weight:900;color:#075985;">' + state.teams[1].name + '</div>' +
+                '<div style="font-size:40px;font-weight:900;color:#0284c7;">' + s1 + ' ⭐</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="complete-actions">' +
+              '<button class="btn btn-mint btn-lg" onclick="resetAllGame()">🔄 Начать заново</button>' +
+              '<button class="btn btn-ghost btn-lg" onclick="appGoView(\'menu\')">🏠 В меню</button>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      /* =====================================================================
+       * MAIN RENDER & SAFE BOOTSTRAP
+       * ===================================================================== */
+      function render() {
+        updateHeader();
+        var root = document.getElementById('stage-root');
+        if (!root) return;
+        switch (state.activeView) {
+          case 'menu': root.innerHTML = renderMenu(); break;
+          case 'task1': root.innerHTML = renderTask1(); break;
+          case 'task2': root.innerHTML = renderTask2(); break;
+          case 'task3': root.innerHTML = renderTask3(); break;
+          case 'task4': root.innerHTML = renderTask4(); break;
+          case 'task5': root.innerHTML = renderTask5(); break;
+          case 'task6': root.innerHTML = renderTask6(); break;
+          case 'results': root.innerHTML = renderResults(); break;
+          default: root.innerHTML = renderMenu(); break;
+        }
+      }
+
+      function boot() {
+        try {
+          initAllData();
+          render();
+        } catch (err) {
+          var root = document.getElementById('stage-root');
+          if (root) {
+            root.innerHTML = '<div style="padding:20px;background:#fee2e2;color:#991b1b;border-radius:16px;font-weight:800;">Ошибка запуска: ' + err.message + '</div>';
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
+```
